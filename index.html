@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevSol — Soluciones en Desarrollo de Software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --ink2: #1a1a2e;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --gold: #f59e0b;
+    --surface: #0f0f1a;
+    --glass: rgba(255,255,255,0.04);
+    --border: rgba(0,229,255,0.15);
+    --text: #e8e8f0;
+    --muted: #7070a0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5vw;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: all .3s;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: var(--ink) !important;
+    padding: .5rem 1.2rem;
+    border-radius: 4px;
+    font-weight: 700 !important;
+    transition: opacity .2s !important;
+  }
+  .nav-cta:hover { opacity: .85; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 5vw 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated gradient orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: drift 10s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(0,229,255,0.08); top: -200px; right: -200px; }
+  .orb-2 { width: 400px; height: 400px; background: rgba(124,58,237,0.1); bottom: -100px; left: -100px; animation-delay: -4s; }
+  .orb-3 { width: 300px; height: 300px; background: rgba(245,158,11,0.06); top: 40%; left: 40%; animation-delay: -7s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(40px, -40px) scale(1.1); }
+  }
+
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    position: relative; z-index: 2;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid var(--border);
+    padding: .3rem .9rem;
+    border-radius: 100px;
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+  .hero-tag::before { content: '●'; font-size: .5rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--ink);
+    padding: .9rem 2rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: .95rem;
+    letter-spacing: .02em;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 0 30px rgba(0,229,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,229,255,0.5); }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: .9rem 2rem;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: .95rem;
+    text-decoration: none;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Tech stack pills */
+  .tech-stack {
+    display: flex; flex-wrap: wrap; gap: .6rem;
+    margin-top: 2.5rem;
+  }
+  .tech-pill {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: .3rem .8rem;
+    border-radius: 4px;
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    transition: color .2s, border-color .2s;
+  }
+  .tech-pill:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Hero visual panel */
+  .hero-visual {
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .code-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 420px;
+    font-family: 'Courier New', monospace;
+    font-size: .82rem;
+    line-height: 1.7;
+    box-shadow: 0 0 60px rgba(0,229,255,0.1), 0 20px 60px rgba(0,0,0,0.5);
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .code-bar {
+    display: flex; gap: .4rem; margin-bottom: 1rem;
+  }
+  .code-bar span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .code-line { white-space: pre; }
+  .c-cyan { color: var(--accent); }
+  .c-purple { color: #a78bfa; }
+  .c-gold { color: var(--gold); }
+  .c-green { color: #6ee7b7; }
+  .c-muted { color: var(--muted); }
+
+  /* Stats bar */
+  .stats-bar {
+    margin-top: 3rem;
+    display: flex; gap: .5rem;
+    position: relative; z-index: 2;
+  }
+  .stat-card {
+    flex: 1;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: .2rem;
+  }
+  .stat-label {
+    font-size: .75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  /* ── SECTIONS COMMON ── */
+  section { padding: 7rem 5vw; }
+
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-desc {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--surface); }
+
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    margin-top: 3rem;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+    font-size: 1.05rem;
+  }
+  .about-text strong { color: var(--text); }
+
+  .badges {
+    display: flex; flex-wrap: wrap; gap: .7rem;
+    margin-top: 2rem;
+  }
+  .badge {
+    background: rgba(0,229,255,0.08);
+    border: 1px solid var(--border);
+    padding: .4rem 1rem;
+    border-radius: 100px;
+    font-size: .85rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .values-grid {
+    display: grid; grid-template-columns: 1fr; gap: 1.2rem;
+  }
+  .value-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.3rem 1.5rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .value-card:hover { border-color: var(--accent); transform: translateX(4px); }
+  .value-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .value-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: .2rem;
+  }
+  .value-desc { font-size: .9rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── SERVICES ── */
+  #services { position: relative; overflow: hidden; }
+  #services::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(124,58,237,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .services-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 3rem; gap: 2rem; flex-wrap: wrap;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .service-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: border-color .3s, transform .3s, box-shadow .3s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transition: transform .3s;
+  }
+  .service-card:hover { border-color: var(--border); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+  .service-card:hover::after { transform: scaleX(1); }
+
+  .service-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .service-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: .6rem;
+  }
+  .service-desc { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── SWOT ── */
+  #swot { background: var(--surface); }
+
+  .swot-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .swot-card {
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative; overflow: hidden;
+  }
+  .swot-card.f { background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.2); }
+  .swot-card.o { background: rgba(6,214,160,0.06); border: 1px solid rgba(6,214,160,0.2); }
+  .swot-card.d { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.2); }
+  .swot-card.a { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2); }
+
+  .swot-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    opacity: .08;
+    position: absolute; top: 1rem; right: 1.5rem;
+  }
+  .swot-card.f .swot-letter { color: var(--accent); opacity: .15; }
+  .swot-card.o .swot-letter { color: #06d6a0; opacity: .15; }
+  .swot-card.d .swot-letter { color: var(--gold); opacity: .15; }
+  .swot-card.a .swot-letter { color: #ef4444; opacity: .15; }
+
+  .swot-title {
+    font-family: 'Syne', sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    position: relative; z-index: 1;
+  }
+  .swot-card.f .swot-title { color: var(--accent); }
+  .swot-card.o .swot-title { color: #06d6a0; }
+  .swot-card.d .swot-title { color: var(--gold); }
+  .swot-card.a .swot-title { color: #ef4444; }
+
+  .swot-items { list-style: none; position: relative; z-index: 1; }
+  .swot-items li {
+    font-size: .92rem;
+    color: var(--muted);
+    padding: .4rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    padding-left: 1rem;
+    position: relative;
+  }
+  .swot-items li:last-child { border-bottom: none; }
+  .swot-items li::before {
+    content: '→';
+    position: absolute; left: 0;
+    font-size: .75rem;
+    opacity: .5;
+  }
+
+  /* ── MISSION/VISION ── */
+  #mission {
+    background: linear-gradient(135deg, rgba(0,229,255,0.03) 0%, rgba(124,58,237,0.05) 100%);
+    position: relative; overflow: hidden;
+  }
+
+  .mv-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+    margin-top: 3rem;
+  }
+  .mv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .mv-card.vision { border-color: rgba(124,58,237,0.3); }
+  .mv-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .mv-label {
+    font-family: 'Syne', sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: .8rem;
+  }
+  .mv-card.vision .mv-label { color: #a78bfa; }
+  .mv-text {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+  .mv-text strong { color: var(--text); }
+
+  /* ── CTA ── */
+  #contact {
+    text-align: center;
+    position: relative; overflow: hidden;
+    background: var(--surface);
+    padding: 6rem 5vw;
+  }
+  #contact::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cta-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative; z-index: 2;
+  }
+
+  .cta-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+  .cta-title em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .cta-desc { font-size: 1.05rem; color: var(--muted); margin-bottom: 2.5rem; }
+
+  .contact-links {
+    display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap;
+    margin-top: 2.5rem;
+  }
+  .contact-link {
+    display: flex; align-items: center; gap: .6rem;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: .7rem 1.3rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: .9rem;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.06); }
+  .contact-link span { font-size: 1.1rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 5vw;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .footer-logo span { color: var(--accent); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero-inner,
+    .about-grid,
+    .mv-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hero-visual { display: none; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .swot-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .stats-bar { flex-wrap: wrap; }
+  }
+  @media (max-width: 560px) {
+    .services-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: .5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Dev<span>Sol</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">Nosotros</a></li>
+    <li><a href="#services">Servicios</a></li>
+    <li><a href="#mission">Misión</a></li>
+    <li><a href="#swot">Análisis</a></li>
+    <li><a href="#contact" class="nav-cta">Contáctanos</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-tag">Tuxtla Gutiérrez · Chiapas · México</div>
+      <h1 class="hero-title">
+        Transformación<br>
+        <em>digital</em> para<br>
+        tu empresa
+      </h1>
+      <p class="hero-sub">
+        Soluciones de software de alto rendimiento: APIs concurrentes, administración Linux y aplicaciones en tiempo real para PyMEs en Chiapas y México.
+      </p>
+      <div class="hero-actions">
+        <a href="#services" class="btn-primary">Ver servicios</a>
+        <a href="#contact" class="btn-ghost">Hablar con un experto</a>
+      </div>
+      <div class="tech-stack">
+        <span class="tech-pill">Java</span>
+        <span class="tech-pill">Go</span>
+        <span class="tech-pill">Python</span>
+        <span class="tech-pill">Flask</span>
+        <span class="tech-pill">Linux</span>
+        <span class="tech-pill">APIs</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="code-card">
+        <div class="code-bar">
+          <span class="dot-r"></span>
+          <span class="dot-y"></span>
+          <span class="dot-g"></span>
+        </div>
+        <div class="code-line"><span class="c-purple">package</span> <span class="c-cyan">devsol</span></div>
+        <div class="code-line"></div>
+        <div class="code-line"><span class="c-purple">import</span> (</div>
+        <div class="code-line">  <span class="c-gold">"context"</span></div>
+        <div class="code-line">  <span class="c-gold">"net/http"</span></div>
+        <div class="code-line">)</div>
+        <div class="code-line"></div>
+        <div class="code-line"><span class="c-purple">func</span> <span class="c-green">NewAPI</span>() *<span class="c-cyan">Server</span> {</div>
+        <div class="code-line">  <span class="c-purple">return</span> &<span class="c-cyan">Server</span>{</div>
+        <div class="code-line">    Concurrent: <span class="c-gold">true</span>,</div>
+        <div class="code-line">    Secure:     <span class="c-gold">true</span>,</div>
+        <div class="code-line">    Region:     <span class="c-gold">"MX-CHP"</span>,</div>
+        <div class="code-line">  }</div>
+        <div class="code-line">}</div>
+        <div class="code-line"></div>
+        <div class="code-line"><span class="c-muted">// ⚡ alto rendimiento</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar section-inner reveal">
+    <div class="stat-card">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Regiones</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">6+</div>
+      <div class="stat-label">Tecnologías</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Personalizado</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">PyMEs</div>
+      <div class="stat-label">Foco principal</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <div class="section-label">Quiénes somos</div>
+        <h2 class="section-title">Startup tecnológica con raíces en Chiapas</h2>
+        <p>DevSol nació con el propósito de <strong>democratizar el acceso a soluciones de software de alto rendimiento</strong> para empresas locales y nacionales.</p>
+        <p>Nos especializamos en desarrollo de software concurrente, APIs seguras, <strong>administración Linux (Debian)</strong> y aplicaciones en tiempo real, aplicando tecnologías modernas que antes solo estaban al alcance de grandes corporativos.</p>
+        <p>Combinamos <strong>potencia técnica con soporte personalizado y cercano</strong> — la ventaja que las PyMEs necesitan para competir en la era digital.</p>
+        <div class="badges">
+          <span class="badge">Startup emergente</span>
+          <span class="badge">Sede: Chiapas</span>
+          <span class="badge">Alcance: México</span>
+        </div>
+      </div>
+      <div class="values-grid reveal">
+        <div class="value-card">
+          <span class="value-icon">🤝</span>
+          <div>
+            <div class="value-title">Respeto</div>
+            <div class="value-desc">Valoramos la diversidad y el tiempo de nuestros clientes. Cada interacción se basa en dignidad y consideración mutua.</div>
+          </div>
+        </div>
+        <div class="value-card">
+          <span class="value-icon">⚖️</span>
+          <div>
+            <div class="value-title">Tolerancia</div>
+            <div class="value-desc">Adaptamos soluciones a necesidades únicas. Cada cliente tiene contextos y desafíos distintos — los entendemos.</div>
+          </div>
+        </div>
+        <div class="value-card">
+          <span class="value-icon">🌐</span>
+          <div>
+            <div class="value-title">Inclusión</div>
+            <div class="value-desc">Creamos tecnología accesible para organizaciones de cualquier tamaño, sin importar el nivel técnico del equipo.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-inner">
+    <div class="services-header">
+      <div>
+        <div class="section-label">Servicios</div>
+        <h2 class="section-title">Lo que construimos<br>para tu negocio</h2>
+      </div>
+      <p class="section-desc">Soluciones técnicas end-to-end para empresas que quieren crecer sin los costos de una gran firma tecnológica.</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <span class="service-icon">⚡</span>
+        <div class="service-name">Desarrollo de Software</div>
+        <div class="service-desc">Aplicaciones de alto rendimiento con concurrencia y arquitecturas escalables usando Java y Go.</div>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">🔌</span>
+        <div class="service-name">APIs Concurrentes</div>
+        <div class="service-desc">Diseño e implementación de APIs REST seguras, rápidas y preparadas para alta demanda.</div>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">🐧</span>
+        <div class="service-name">Administración Linux</div>
+        <div class="service-desc">Gestión profesional de servidores Debian: instalación, hardening, monitoreo y mantenimiento.</div>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">🐍</span>
+        <div class="service-name">Python & Flask</div>
+        <div class="service-desc">Backends ágiles, microservicios y automatizaciones con Python y Flask para PyMEs modernas.</div>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">☁️</span>
+        <div class="service-name">Apps en Tiempo Real</div>
+        <div class="service-desc">Soluciones cloud y aplicaciones reactivas orientadas a negocios digitales en crecimiento.</div>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">🛡️</span>
+        <div class="service-name">Soporte Personalizado</div>
+        <div class="service-desc">Acompañamiento cercano, soporte técnico local y consultoría adaptada a tu empresa.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION / VISION -->
+<section id="mission">
+  <div class="section-inner">
+    <div class="section-label">Misión & Visión</div>
+    <h2 class="section-title">El propósito que nos mueve</h2>
+    <div class="mv-grid">
+      <div class="mv-card reveal">
+        <span class="mv-emoji">🎯</span>
+        <div class="mv-label">Misión</div>
+        <p class="mv-text">Proporcionar <strong>soluciones tecnológicas innovadoras y confiables</strong> en desarrollo de software, APIs concurrentes y Linux para empresas en Chiapas y México.</p>
+      </div>
+      <div class="mv-card vision reveal">
+        <span class="mv-emoji">🚀</span>
+        <div class="mv-label">Visión</div>
+        <p class="mv-text">Ser <strong>líder regional en desarrollo de software de alto rendimiento</strong>, impulsando la transformación digital con tecnologías como Java, Go, Python y Flask.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SWOT -->
+<section id="swot">
+  <div class="section-inner">
+    <div class="section-label">Análisis FODA</div>
+    <h2 class="section-title">Posicionamiento estratégico</h2>
+
+    <div class="swot-grid">
+      <div class="swot-card f reveal">
+        <div class="swot-letter">F</div>
+        <div class="swot-title">Fortalezas</div>
+        <ul class="swot-items">
+          <li>Experiencia en concurrencia y programación paralela</li>
+          <li>APIs seguras y bien documentadas</li>
+          <li>Administración experta de Linux (Debian)</li>
+        </ul>
+      </div>
+      <div class="swot-card o reveal">
+        <div class="swot-letter">O</div>
+        <div class="swot-title">Oportunidades</div>
+        <ul class="swot-items">
+          <li>Crecimiento acelerado en IA y cloud</li>
+          <li>Apps en tiempo real para PyMEs locales</li>
+          <li>Digitalización empresarial en Chiapas</li>
+        </ul>
+      </div>
+      <div class="swot-card d reveal">
+        <div class="swot-letter">D</div>
+        <div class="swot-title">Debilidades</div>
+        <ul class="swot-items">
+          <li>Escala limitada como startup en etapa inicial</li>
+          <li>Equipo en expansión — capacidad creciendo</li>
+          <li>Reconocimiento de marca en construcción</li>
+        </ul>
+      </div>
+      <div class="swot-card a reveal">
+        <div class="swot-letter">A</div>
+        <div class="swot-title">Amenazas</div>
+        <ul class="swot-items">
+          <li>Competencia global de grandes firmas tech</li>
+          <li>Volatilidad en el mercado tecnológico</li>
+          <li>Diferenciación: soporte local personalizado</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT CTA -->
+<section id="contact">
+  <div class="cta-inner">
+    <div class="section-label" style="justify-content:center">¿Listo para comenzar?</div>
+    <h2 class="cta-title reveal">Impulsa tu <em>transformación digital</em> hoy</h2>
+    <p class="cta-desc reveal">Estamos listos para escuchar tus necesidades y diseñar una solución a la medida de tu empresa.</p>
+    <a href="mailto:devsol_example@gmail.com" class="btn-primary reveal">Enviar mensaje</a>
+
+    <div class="contact-links reveal">
+      <a href="mailto:devsol_example@gmail.com" class="contact-link">
+        <span>✉️</span> devsol_example@gmail.com
+      </a>
+      <a href="tel:9611128345" class="contact-link">
+        <span>📞</span> 961 112 8345
+      </a>
+      <a href="#" class="contact-link">
+        <span>📍</span> Tuxtla Gutiérrez, Chis.
+      </a>
+    </div>
+
+    <p style="margin-top:2rem; font-size:.85rem; color: var(--muted);">
+      Jenry Eduardo Gómez Calvo · Fundador &amp; Director
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Dev<span>Sol</span></div>
+  <div>Soluciones en Desarrollo de Software · Chiapas &amp; México</div>
+  <div>© 2025 DevSol</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Nav shrink on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.padding = window.scrollY > 60 ? '.7rem 5vw' : '1.2rem 5vw';
+  });
+
+  // Smooth active nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.getAttribute('id');
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === `#${current}` ? 'var(--accent)' : '';
+    });
+  });
+</script>
+</body>
+</html>
